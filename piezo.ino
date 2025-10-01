@@ -1,10 +1,10 @@
-const int PIEZO_PIN = 2;   // モジュールのDOUTを接続
-const int LED_PIN   = 13;  // Arduino内蔵LED
+const int PIEZO_PIN = 2;   // Connect to module DOUT
+const int LED_PIN   = 13;  // Built-in LED on Arduino
 
 int vibrationCount = 0;     
 int lastState = HIGH;       
 unsigned long lastDetectTime = 0;
-const unsigned long cooldown = 200; // 200msはカウントしない（連続誤カウント防止）
+const unsigned long cooldown = 200; // Ignore counts within 200ms (prevent false multiple triggers)
 
 void setup() {
   pinMode(PIEZO_PIN, INPUT);
@@ -16,7 +16,7 @@ void setup() {
 void loop() {
   int state = digitalRead(PIEZO_PIN);
 
-  // HIGH→LOW に変化した瞬間だけ判定
+  // Detect only when signal changes from HIGH to LOW
   if (lastState == HIGH && state == LOW) {
     unsigned long now = millis();
     if (now - lastDetectTime > cooldown) {
@@ -24,18 +24,18 @@ void loop() {
       Serial.print("Hit detected! Count: ");
       Serial.println(vibrationCount);
 
-      digitalWrite(LED_PIN, HIGH);  // LED点灯
+      digitalWrite(LED_PIN, HIGH);  // Turn LED on
       lastDetectTime = now;
     }
   }
 
-  // 状態を保存
+  // Save current state
   lastState = state;
 
-  // LEDは短時間だけ点灯（200ms）
+  // Keep LED on only for a short time (200ms)
   if (millis() - lastDetectTime > cooldown) {
     digitalWrite(LED_PIN, LOW);
   }
 
-  delay(5); // 軽いチャタリング防止
+  delay(5); // Small delay to prevent bouncing
 }
